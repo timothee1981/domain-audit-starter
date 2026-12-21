@@ -1,0 +1,15 @@
+{
+  "name": "domain-audit-starter",
+  "version": "1.0.0",
+  "description": "Zero-dependency domain checker for email deliverability (SPF/DMARC/MX) and AI-search readiness (robots.txt AI bots, llms.txt), plus a starter n8n workflow.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Timothee Busch",
+  "scripts": {
+    "audit": "node scripts/check-domain.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["email-deliverability", "spf", "dmarc", "geo", "llms-txt", "robots-txt", "n8n"]
+}
