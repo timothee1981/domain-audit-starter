@@ -153,7 +153,8 @@ This repo is the free, single-domain starting point. When you need volume, sched
   - [Competitor Website Watch](https://apify.com/buoyant_hymn/competitor-website-watch)
 - **Self-hosted unlimited bulk CLI toolkit** (€9 one-time, Gumroad): <https://timothee41.gumroad.com/l/domain-audit-pro>
 - **5 ready-to-import n8n automation workflows pack** (€9 one-time, Gumroad): <https://timothee41.gumroad.com/l/n8n-domain-intel-pack>
-
+- [AI Search (GEO) & llms.txt Audit & Fix Kit (€7)](https://timothee41.gumroad.com/l/ai-search-geo-fix-kit) — Offline CLI, CI score gate, and copy-paste llms.txt / robots.txt / JSON-LD fix templates.
+- 
 ## Limitations of the included script
 
 - SPF lookup count covers the top-level record only; nested `include:` records are not expanded.
