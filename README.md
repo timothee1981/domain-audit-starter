@@ -9,6 +9,14 @@ Developer-focused recipes for four common domain-intelligence checks, plus a **z
 | [Tech stack & lead signals](#c-website-tech-stack--lead-signal-detection) | 82 detectable technologies |
 | [ATS job boards](#d-multi-ats-job-board-scraping) | Greenhouse, Lever, Ashby, SmartRecruiters |
 
+
+## Live free tools (no signup)
+
+- **[Bulk CSV Auditor](https://domain-audit-free.timotheebusch.workers.dev/bulk-audit)** — paste or upload a CSV of domains, get SPF/DMARC/MX + AI-search checks with CSV export.
+- **[Interactive SPF Record Merger](https://domain-audit-free.timotheebusch.workers.dev/fix-multiple-spf-records)** — merge duplicate SPF records into one valid record.
+- **[Missing DMARC Guide & Generator](https://domain-audit-free.timotheebusch.workers.dev/fix-missing-dmarc)** — generate a safe starter DMARC record.
+- **[Real /llms.txt Examples](https://domain-audit-free.timotheebusch.workers.dev/llms-txt-examples)** — working llms.txt files from real sites.
+
 ## Quickstart
 
 Requires Node.js 18+. No `npm install` needed.
