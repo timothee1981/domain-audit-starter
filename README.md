@@ -52,41 +52,145 @@ What to check, and why it matters:
 - **DKIM**: a TXT record at `<selector>._domainkey.<domain>`. Selectors are arbitrary (`google`, `selector1`, `s1`, …), so you must know or guess them.
 - **DMARC**: TXT at `_dmarc.<domain>`; `p=none` is monitoring only, `quarantine`/`reject` enforce.
 - **MX**: tells you the mailbox provider.
-- **Google/Yahoo bulk-sender rules** (5,000+ messages/day to th
+- **Google/Yahoo bulk-sender rules** (5,000+ messages/day to their users): SPF *and* DKIM, a DMARC record (at least `p=none`), aligned From domain, and low spam-complaint rates.
 
+DNS by hand with Cloudflare DNS-over-HTTPS:
 
+```bash
+curl -s -H "accept: application/dns-json" \
+  "https://cloudflare-dns.com/dns-query?name=_dmarc.stripe.com&type=TXT"
+curl -s -H "accept: application/dns-json" \
+  "https://cloudflare-dns.com/dns-query?name=stripe.com&type=MX"
+```
 
+Node.js (18+):
 
+```js
+const doh = async (name, type) => {
+  const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${name}&type=${type}`,
+    { headers: { accept: "application/dns-json" } });
+  return (await r.json()).Answer?.map(a => a.data) ?? [];
+};
+const spf = (await doh("stripe.com", "TXT")).find(t => t.includes("v=spf1"));
+const lookups = (spf.match(/\b(include:|a\b|mx\b|ptr\b|exists:|redirect=)/g) || []).length;
+console.log({ spf, lookups, dmarc: await doh("_dmarc.stripe.com", "TXT") });
+```
 
+Via the REST API (RapidAPI; key from the Endpoints tab):
 
+```bash
+curl -s "https://domain-lead-intelligence-api.p.rapidapi.com/v1/email-deliverability?domain=stripe.com" \
+  -H "x-rapidapi-key: $RAPIDAPI_KEY" \
+  -H "x-rapidapi-host: domain-lead-intelligence-api.p.rapidapi.com"
+```
 
+## B) AI search readiness / GEO audit
 
+- **`robots.txt`**: are `GPTBot` (OpenAI), `ClaudeBot` (Anthropic) and `PerplexityBot` allowed? A bot-specific group overrides `User-agent: *`.
+- **`llms.txt`**: many servers answer `200 OK` with an HTML "not found" page for unknown paths. A real file is `200`, non-HTML, non-empty, and usually starts with `# Title`.
+- **JSON-LD**: look for `<script type="application/ld+json">` blocks (Organization, Product, FAQ, …).
 
+```bash
+curl -s https://stripe.com/robots.txt | grep -iA3 -E "GPTBot|ClaudeBot|PerplexityBot"
 
+# status + content type; text/html on /llms.txt means soft-404
+curl -s -o /dev/null -w "%{http_code} %{content_type}\n" https://stripe.com/llms.txt
+```
 
+```js
+const domain = "stripe.com";
+const res = await fetch(`https://${domain}/llms.txt`);
+const body = await res.text();
+const real = res.status === 200 &&
+  !/text\/html/i.test(res.headers.get("content-type") ?? "") &&
+  !/^\s*<(!doctype|html)/i.test(body);
+console.log({ llmsTxt: real });
 
+const html = await (await fetch(`https://${domain}/`)).text();
+const jsonLd = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
+  .map(m => { try { return JSON.parse(m[1]); } catch { return null; } }).filter(Boolean);
+console.log("JSON-LD blocks:", jsonLd.length);
+```
 
+REST API:
 
+```bash
+curl -s "https://domain-lead-intelligence-api.p.rapidapi.com/v1/ai-search-readiness?domain=stripe.com" \
+  -H "x-rapidapi-key: $RAPIDAPI_KEY" \
+  -H "x-rapidapi-host: domain-lead-intelligence-api.p.rapidapi.com"
+```
 
+## C) Website tech stack & lead signal detection
 
+Fingerprinting (headers, cookies, script URLs, HTML markers) across 82 technologies (CMS, e-commerce, analytics, ads, chat, hosting/CDN) is a lot of maintenance to self-build, so this one uses the API:
 
+```bash
+curl -s "https://domain-lead-intelligence-api.p.rapidapi.com/v1/tech-stack?domain=shopify.com" \
+  -H "x-rapidapi-key: $RAPIDAPI_KEY" \
+  -H "x-rapidapi-host: domain-lead-intelligence-api.p.rapidapi.com"
+```
 
+```js
+const HOST = "domain-lead-intelligence-api.p.rapidapi.com";
+const res = await fetch(`https://${HOST}/v1/tech-stack?domain=shopify.com`, {
+  headers: { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": HOST },
+});
+console.log(await res.json());
+```
 
+## D) Multi-ATS job board scraping
 
+One endpoint, one normalized shape, with the board given as `provider:company`:
 
+```bash
+curl -s "https://domain-lead-intelligence-api.p.rapidapi.com/v1/ats-jobs?company=greenhouse:stripe" \
+  -H "x-rapidapi-key: $RAPIDAPI_KEY" \
+  -H "x-rapidapi-host: domain-lead-intelligence-api.p.rapidapi.com"
+```
 
+```js
+const HOST = "domain-lead-intelligence-api.p.rapidapi.com";
+for (const company of ["greenhouse:stripe", "ashby:linear"]) {
+  const res = await fetch(`https://${HOST}/v1/ats-jobs?company=${encodeURIComponent(company)}`, {
+    headers: { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": HOST },
+  });
+  console.log(company, await res.json());
+}
+```
 
+Providers: `greenhouse`, `lever`, `ashby`, `smartrecruiters`. Check the API page for the exact response schema.
 
+## Tools & Bulk Automation
 
+This repo is the free, single-domain starting point. When you need volume, scheduling, or less glue code, these are the options (some paid, as marked):
 
+- **Free Web Checker (no signup):** <https://domain-audit-free.timotheebusch.workers.dev/>
+- **Metered REST API on RapidAPI** (Free plan: 50 requests/month; paid Pro and Ultra plans, see the page for current pricing): <https://rapidapi.com/timotheebusch/api/domain-lead-intelligence-api>
+- **Apify Actors** (bulk, pay-per-item):
+  - [Email Deliverability Auditor](https://apify.com/buoyant_hymn/email-deliverability-auditor)
+  - [AI Search Readiness (GEO) Auditor](https://apify.com/buoyant_hymn/ai-search-readiness-auditor)
+  - [Multi-ATS Jobs Aggregator](https://apify.com/buoyant_hymn/ats-jobs-aggregator)
+  - [Tech Stack & Lead Detector](https://apify.com/buoyant_hymn/tech-stack-lead-detector)
+  - [Competitor Website Watch](https://apify.com/buoyant_hymn/competitor-website-watch)
+### Paid toolkits (one-time, Gumroad)
 
+| Toolkit | Price | What you get |
+|---|---|---|
+| [**Complete Email Security, DNS & AI-Search GEO Bundle**](https://timothee41.gumroad.com/l/complete-domain-email-bundle) | **€19** | All 5 kits below in one ZIP (€42 value, **save €23**) |
+| [DNS & GEO Copy-Paste Fix Pack](https://timothee41.gumroad.com/l/dns-geo-copy-paste-pack) | €5 | PDF cheat sheet + 8 copy-paste templates (SPF, DKIM, DMARC, BIMI, MTA-STS/TLS-RPT, llms.txt, robots.txt AI crawlers) |
+| [AI Search (GEO) & llms.txt Audit & Fix Kit](https://timothee41.gumroad.com/l/ai-search-geo-fix-kit) | €7 | Offline geo-kit CLI, CI score gate, llms.txt / robots.txt / JSON-LD templates |
+| [Domain Audit Pro](https://timothee41.gumroad.com/l/domain-audit-pro) | €9 | Self-hosted unlimited bulk CSV/CLI auditing toolkit |
+| [n8n Domain Intel Pack](https://timothee41.gumroad.com/l/n8n-domain-intel-pack) | €9 | 5 ready-to-import n8n deliverability & AI-search workflows |
+| [6-Pillar Email Security CI/CD Guardrails Kit](https://timothee41.gumroad.com/l/email-security-cicd-kit) | €12 | GitHub Actions checks for SPF/DKIM/DMARC/BIMI/MTA-STS/GEO regressions |
 
+Everything in this repo stays free and MIT-licensed; the kits just save setup time.
 
+## Limitations of the included script
 
+- SPF lookup count covers the top-level record only; nested `include:` records are not expanded.
+- DKIM is not checked (selectors can't be discovered from DNS alone).
+- The robots.txt parser is intentionally minimal (no wildcard/path matching beyond `Disallow: /`); partial restrictions are reported as `partially-restricted`.
 
+## License
 
-
-
-
-
-
+[MIT](LICENSE) © 2026 Timothee Busch
