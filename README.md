@@ -10,6 +10,19 @@ Developer-focused recipes for four common domain-intelligence checks, plus a **z
 | [ATS job boards](#d-multi-ats-job-board-scraping) | Greenhouse, Lever, Ashby, SmartRecruiters |
 
 
+## Live Free Tools & Open CORS JSON APIs
+
+Our complete 6-pillar email security + AI-search GEO suite:
+
+- **Unified 6-Pillar Scorecard (with PDF export):** https://domain-audit-free.timotheebusch.workers.dev/email-security-scorecard
+- **Bulk CSV Domain Auditor:** https://domain-audit-free.timotheebusch.workers.dev/bulk-audit
+- **Recursive SPF 10-Lookup Counter:** https://domain-audit-free.timotheebusch.workers.dev/spf-lookup-counter (`/api/spf-tree?domain=stripe.com`)
+- **DKIM 26-Selector Checker:** https://domain-audit-free.timotheebusch.workers.dev/dkim-checker (`/api/dkim?domain=stripe.com`)
+- **Client-Side DMARC XML Viewer:** https://domain-audit-free.timotheebusch.workers.dev/dmarc-xml-viewer
+- **BIMI + SVG Tiny-PS Checker:** https://domain-audit-free.timotheebusch.workers.dev/bimi-checker (`/api/bimi?domain=cnn.com`)
+- **MTA-STS & TLS-RPT Checker:** https://domain-audit-free.timotheebusch.workers.dev/mta-sts-checker (`/api/mta-sts?domain=gmail.com`)
+- **Embeddable SVG Score Badges:** https://domain-audit-free.timotheebusch.workers.dev/badge/stripe.com.svg
+
 ## Live free tools (no signup)
 
 - **[Bulk CSV Auditor](https://domain-audit-free.timotheebusch.workers.dev/bulk-audit)** — paste or upload a CSV of domains, get SPF/DMARC/MX + AI-search checks with CSV export.
