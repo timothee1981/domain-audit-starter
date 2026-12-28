@@ -1,5 +1,7 @@
 # Domain Audit Starter — Email Deliverability, AI Search (GEO), Security Headers & DNSSEC
 
+[![Glama MCP Server](https://img.shields.io/badge/Glama-MCP%20Server-6f42c1)](https://glama.ai/mcp/connectors/dev.workers.timotheebusch.domain-audit-free/domain-audit-free)
+
 Zero-dependency **Node.js CLI**, **Cloudflare Worker web tools**, and **n8n workflows** to audit email authentication, AI crawler access (`/llms.txt`, `robots.txt` vs edge HTTP status), HTTP security headers, DNSSEC/CAA/TLS-RPT, and HTTPS redirects.
 
 - **Live Free Web Tools (no signup):** https://domain-audit-free.timotheebusch.workers.dev/
