@@ -1,6 +1,8 @@
 # Domain Audit Starter — Email Deliverability, AI Search (GEO), Security Headers & DNSSEC
 
 [![Glama MCP Server](https://img.shields.io/badge/Glama-MCP%20Server-6f42c1)](https://glama.ai/mcp/connectors/dev.workers.timotheebusch.domain-audit-free/domain-audit-free)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-timothee1981-domain-audit-starter-ebe5dd2b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-timothee1981-domain-audit-starter-ebe5dd2b)
+
 
 Zero-dependency **Node.js CLI**, **Cloudflare Worker web tools**, and **n8n workflows** to audit email authentication, AI crawler access (`/llms.txt`, `robots.txt` vs edge HTTP status), HTTP security headers, DNSSEC/CAA/TLS-RPT, and HTTPS redirects.
 
