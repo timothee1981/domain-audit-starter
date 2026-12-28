@@ -40,6 +40,81 @@ curl -s "https://domain-audit-free.timotheebusch.workers.dev/api/dnssec?domain=s
 
 ---
 
+## GitHub Action (CI/CD)
+
+Fail your pipeline when email authentication regresses or AI search crawlers get blocked. Zero dependencies, no API key, no signup — it runs `scripts/github-action.mjs` on Node 20+ and writes a Markdown report to the job summary.
+
+```yaml
+name: Domain audit
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # weekly
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - id: audit
+        uses: timothee1981/domain-audit-starter@v1.4.0
+        with:
+          domain: example.com
+          fail-on-missing-dmarc: "true"
+          fail-on-ai-blocked: "false"
+
+      - run: echo "Score ${{ steps.audit.outputs.score }} | DMARC ${{ steps.audit.outputs.dmarc-status }} | AI ${{ steps.audit.outputs.ai-status }}"
+```
+
+| Input | Required | Default | Description |
+|---|---|---|---|
+| `domain` | yes | — | Domain name to audit, e.g. `example.com` |
+| `fail-on-missing-dmarc` | no | `"false"` | Fail the step if DMARC is missing or `p=none` |
+| `fail-on-ai-blocked` | no | `"false"` | Fail the step if AI search crawlers are blocked in `robots.txt` |
+
+| Output | Values | Description |
+|---|---|---|
+| `score` | `0`–`100` | Overall score (email auth, GEO, AI crawler access) |
+| `dmarc-status` | `reject` \| `quarantine` \| `none` \| `missing` | DMARC enforcement level |
+| `ai-status` | `allowed` \| `partial` \| `blocked` | AI crawler access in `robots.txt` / at the edge |
+
+---
+
+## Free Remote MCP Server (Cursor, Claude Desktop, VS Code, Windsurf)
+
+Run domain audits straight from your AI editor — no install, no API key.
+
+- **MCP endpoint:** https://domain-audit-free.timotheebusch.workers.dev/mcp
+- **Setup page & docs:** https://domain-audit-free.timotheebusch.workers.dev/mcp-server
+
+Add this to your MCP config (`~/.cursor/mcp.json`, `claude_desktop_config.json`, `.vscode/mcp.json` or Windsurf's `mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "domain-audit": {
+      "url": "https://domain-audit-free.timotheebusch.workers.dev/mcp"
+    }
+  }
+}
+```
+
+If your client only supports stdio servers (e.g. older Claude Desktop), bridge it with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
+
+```json
+{
+  "mcpServers": {
+    "domain-audit": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://domain-audit-free.timotheebusch.workers.dev/mcp"]
+    }
+  }
+}
+```
+
+VS Code uses `"servers"` instead of `"mcpServers"` and requires `"type": "http"` next to `url`.
+
+---
+
 ## Real Data: 30-Domain SaaS & DevTool Benchmark (Dec 27, 2026)
 
 We ran 30 well-known SaaS, fintech, and devtool domains (`mollie.com`, `adyen.com`, `bunq.com`, `webflow.com`, `framer.com`, `figma.com`, `notion.so`, `airtable.com`, `posthog.com`, `resend.com`, `shopify.com`, etc.) through the live full-stack auditor:

@@ -1,0 +1,41 @@
+name: "Domain Email & AI Search Audit"
+description: "Audit any domain's email authentication (SPF, DKIM, DMARC, MX) and AI search crawler readiness (robots.txt, llms.txt) in CI/CD."
+author: "Timothee Busch"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  domain:
+    description: "Domain name to audit, e.g. example.com"
+    required: true
+  fail-on-missing-dmarc:
+    description: "Fail the step if DMARC is missing or p=none"
+    required: false
+    default: "false"
+  fail-on-ai-blocked:
+    description: "Fail the step if AI search crawlers are blocked in robots.txt"
+    required: false
+    default: "false"
+
+outputs:
+  score:
+    description: "Overall audit score (0-100)"
+    value: ${{ steps.audit.outputs.score }}
+  dmarc-status:
+    description: "DMARC status: reject, quarantine, none or missing"
+    value: ${{ steps.audit.outputs.dmarc-status }}
+  ai-status:
+    description: "AI crawler status: allowed, partial or blocked"
+    value: ${{ steps.audit.outputs.ai-status }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        INPUT_DOMAIN: ${{ inputs.domain }}
+        INPUT_FAIL_ON_MISSING_DMARC: ${{ inputs.fail-on-missing-dmarc }}
+        INPUT_FAIL_ON_AI_BLOCKED: ${{ inputs.fail-on-ai-blocked }}
+      run: node "${{ github.action_path }}/scripts/github-action.mjs"
